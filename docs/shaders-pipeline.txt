@@ -1,0 +1,7 @@
+Vertex shaders et geometry shaders dans le pipeline de rendu
+
+Dans le pipeline graphique (OpenGL, Vulkan, DirectX), le vertex shader s'exécute une fois par sommet (vertex) de la géométrie. Il transforme les positions du espace objet vers l'espace écran (via les matrices modèle/vue/projection) et peut aussi calculer des attributs par sommet (normales, UV, couleurs) qui seront interpolés pour le fragment shader.
+
+Le geometry shader est un étage optionnel qui s'exécute après le vertex shader. Contrairement au vertex shader qui traite un sommet à la fois, le geometry shader reçoit une primitive complète (point, ligne, triangle) et peut émettre zéro, une ou plusieurs primitives en sortie. Cela permet des effets comme la génération de géométrie procédurale (ex: herbe, particules), l'extrusion de silhouettes, ou la duplication de primitives vers plusieurs sorties (rendu multi-vue en une passe).
+
+En pratique, le geometry shader est plus rarement utilisé en production moderne car il est souvent lent sur le matériel grand public comparé à des alternatives comme le mesh shader ou le compute shader, qui offrent plus de contrôle et de parallélisme.

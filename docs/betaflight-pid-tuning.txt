@@ -1,0 +1,11 @@
+Réglage du PID sur Betaflight
+
+Le contrôleur PID de Betaflight stabilise le drone en comparant en continu la rotation demandée (via les rates) à la rotation réellement mesurée par le gyroscope, et en corrigeant l'écart sur chaque axe (roll, pitch, yaw) séparément.
+
+- Le terme P (Proportionnel) réagit à l'écart immédiat entre consigne et mesure : plus il est élevé, plus le drone corrige vite, mais un P trop élevé provoque des oscillations rapides et un bruit audible dans les moteurs (P-oscillations).
+- Le terme I (Intégral) corrige les écarts qui persistent dans le temps, comme le vent ou un déséquilibre du drone : il "pousse" continuellement tant que l'erreur ne se referme pas. Un I trop élevé provoque des oscillations lentes et un effet de "rebond" (I-term bounce) après un flip ou un flick.
+- Le terme D (Dérivé) freine la vitesse de correction pour éviter les dépassements (overshoot) causés par le P : il agit comme un amortisseur. Un D trop élevé amplifie le bruit gyroscopique et chauffe les moteurs inutilement.
+
+Le Feedforward est un quatrième terme, distinct du PID classique : il anticipe la réponse en fonction de la vitesse de mouvement du manche plutôt que d'attendre l'écart mesuré par le gyroscope, ce qui rend les mouvements brusques (flips, flicks) plus nets et réduit la dépendance au terme P pour ces mouvements rapides.
+
+Méthode de réglage recommandée pour un pilote intermédiaire : partir des valeurs par défaut du firmware, augmenter le P jusqu'à l'apparition d'oscillations audibles puis redescendre d'environ 10%, ajuster le D pour éliminer les dépassements en sortie de flip, et enfin augmenter le Feedforward progressivement pour rendre les réponses aux mouvements rapides plus directes.

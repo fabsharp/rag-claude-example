@@ -1,0 +1,14 @@
+Modèles d'éclairage : Phong/Blinn-Phong vs PBR
+
+Le modèle de Phong décompose l'éclairage d'un point en trois composantes additionnées : ambiante (lumière de fond constante, approximant l'éclairage indirect), diffuse (dépend de l'angle entre la normale et la direction de la lumière, simule une surface mate) et spéculaire (dépend en plus de l'angle vers la caméra, simule les reflets brillants). La composante spéculaire de Phong utilise le vecteur de réflexion parfaite de la lumière, ce qui est coûteux à calculer par fragment.
+
+Le modèle Blinn-Phong remplace ce vecteur de réflexion par un "vecteur demi-chemin" (halfway vector, moyenne normalisée entre la direction de la lumière et la direction vers la caméra), moins coûteux à calculer et produisant des reflets visuellement proches, ce qui en a fait le standard de facto pendant longtemps dans les moteurs temps réel.
+
+Le PBR (Physically Based Rendering) remplace ces modèles empiriques par des équations dérivées de la physique de la réflexion de la lumière (basées sur la BRDF, Bidirectional Reflectance Distribution Function). Au lieu de coefficients ambiant/diffus/spéculaire ajustés à l'œil, le PBR utilise des paramètres physiquement mesurables :
+
+- Albedo : la couleur de base du matériau, sans influence de l'éclairage.
+- Metallic : indique si la surface est un métal (réflexions colorées par l'albedo, pas de diffuse) ou un diélectrique (réflexions blanches, diffuse coloré par l'albedo).
+- Roughness : contrôle la dispersion des reflets, d'un miroir parfait (roughness proche de 0) à une surface mate et diffuse (roughness proche de 1).
+- Normal map : perturbe localement la normale de surface pour simuler du relief fin sans ajouter de géométrie réelle.
+
+L'avantage principal du PBR est la cohérence entre différents environnements lumineux : un matériau réglé une fois avec des valeurs physiquement plausibles reste crédible sous n'importe quel éclairage, alors qu'un matériau Phong/Blinn-Phong ajusté à l'œil pour une scène donnée paraît souvent faux dans une autre.

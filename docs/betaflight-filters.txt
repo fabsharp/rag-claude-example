@@ -1,0 +1,11 @@
+Filtrage gyro et D-term sur Betaflight
+
+Le gyroscope d'un drone FPV capte, en plus de la rotation réelle, des vibrations mécaniques (moteurs, hélices déséquilibrées, cadre) qui pollueraient le PID si elles n'étaient pas filtrées avant d'atteindre les termes P, I et D — en particulier le terme D, très sensible au bruit car il dérive le signal.
+
+- Le filtre passe-bas (lowpass filter) sur le gyro coupe les fréquences élevées au-delà d'un seuil réglable, au prix d'un léger délai de réaction (latence) proportionnel à l'agressivité du filtrage.
+- Le RPM filter utilise la télémétrie des ESC (vitesse réelle de rotation de chaque moteur, mesurée en temps réel) pour supprimer précisément les fréquences de bruit générées par les moteurs eux-mêmes, sans affecter le reste du signal — c'est la méthode la plus précise quand les ESC la supportent (protocole DSHOT bidirectionnel requis).
+- Le dynamic notch filter détecte automatiquement les pics de bruit dominants dans le spectre de fréquences (typiquement liés aux vibrations du cadre ou des hélices) et les atténue spécifiquement, sans filtrer le reste du signal comme le ferait un passe-bas large.
+
+Le compromis central du filtrage est le rapport latence/bruit : un filtrage agressif élimine bien le bruit mais retarde la réponse du PID, ce qui peut rendre le drone "mou" ; un filtrage léger garde une réponse nerveuse mais laisse passer du bruit qui chauffe les moteurs et peut exciter des oscillations à haute fréquence.
+
+Avec un cadre bien équilibré et des ESC compatibles RPM filtering, il est possible de réduire fortement le filtrage passe-bas classique et de laisser le RPM filter faire le travail principal, ce qui donne une réponse PID plus directe qu'avec un filtrage générique agressif.

@@ -1,0 +1,11 @@
+Réglage des rates sur Betaflight (système Actual Rates)
+
+Le système "Actual Rates" de Betaflight contrôle la vitesse de rotation du drone en degrés par seconde pour un manche poussé à fond. Trois paramètres principaux : Center Sensitivity, Max Rate, et Expo.
+
+- Center Sensitivity définit la réactivité autour du centre du manche (précision au neutre).
+- Max Rate définit la vitesse de rotation maximale atteinte quand le manche est à fond.
+- Expo adoucit la réponse près du centre sans changer la vitesse maximale, ce qui aide à la précision en vol Acro.
+
+Pour un pilote débutant en Acro, il est recommandé de partir avec un Max Rate autour de 400-600 deg/s sur le roll et le pitch, et de garder un Expo modéré (0.3-0.5) pour ne pas avoir un centre trop nerveux tout en gardant de la vitesse en flick.
+
+Le throttle n'a pas de rates au sens propre, mais sa courbe (throttle curve / throttle limit) peut être ajustée pour lisser la réponse dans le premier tiers de la course, ce qui réduit les à-coups en Acro pour les débutants.

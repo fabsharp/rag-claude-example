@@ -1,0 +1,9 @@
+Fragment shaders et compute shaders
+
+Le fragment shader (appelé "pixel shader" en DirectX) s'exécute une fois par fragment généré lors de la rasterisation d'une primitive — approximativement une fois par pixel couvert par la géométrie, en tenant compte du supersampling si l'anti-aliasing est actif. Il reçoit en entrée les attributs interpolés produits par le vertex shader (normales, UV, couleurs) et calcule la couleur finale du pixel, généralement en évaluant un modèle d'éclairage à partir de ces attributs et de textures échantillonnées.
+
+Le compute shader est un type de shader à part, qui ne fait pas partie du pipeline de rendu graphique classique (pas de rasterisation, pas de sortie vers un framebuffer par défaut). Il exécute du calcul générique en parallèle sur le GPU, organisé en groupes de threads (work groups), et lit/écrit librement dans des buffers ou des textures. Cela en fait l'outil de choix pour du calcul non directement lié au rendu d'un pixel précis : simulation de particules, culling de géométrie avant rendu, post-traitement d'image, ou même du calcul purement scientifique (GPGPU).
+
+Différence pratique majeure entre les deux : le fragment shader est contraint par la topologie du pipeline graphique (un thread = un fragment, sortie fixée vers le framebuffer), alors que le compute shader donne un contrôle direct sur l'organisation des threads et la mémoire partagée entre eux (shared memory au sein d'un work group), ce qui permet des algorithmes impossibles à exprimer efficacement en fragment shader, comme les réductions parallèles ou le tri sur GPU.
+
+En rendu moderne, il est courant de combiner les deux : un compute shader prépare ou filtre des données (ex: culling des objets hors champ, génération de particules) avant que le pipeline graphique classique (vertex puis fragment shader) ne s'occupe du rendu final à l'écran.
