@@ -1,0 +1,3 @@
+# Fins de ligne : LF dans le dépôt, conversion native dans la copie de travail.
+# Laisse core.autocrlf / core.eol de chaque poste décider du working tree.
+* text=auto
