@@ -105,120 +105,200 @@ Le Transformer doit disposer d'informations lui permettant de distinguer les pos
 
 ## La self-attention
 
-Nous pouvons maintenant arriver au mécanisme central du Transformer : la self-attention.
-
-L'idée générale est assez intuitive :
-
-Pour construire la représentation d'un jeton, le modèle regarde les autres jetons et détermine lesquels sont importants pour comprendre celui-ci.
-
-Prenons :
-
-Le chat mange la souris.
-
-Lorsque le Transformer traite "mange", certains mots peuvent être particulièrement utiles :
+Nous avons maintenant une séquence de vecteurs :
 
 ```text
-Le
-chat      ← important
-mange     ← jeton traité
-la
-souris    ← important
+Le      → vecteur_Le
+chat    → vecteur_chat
+mange   → vecteur_mange
+la      → vecteur_la
+souris  → vecteur_souris
 ```
 
-Le modèle peut apprendre que "chat" et "souris" apportent beaucoup d'informations pour comprendre "mange".
+Ces vecteurs donnent au Transformer une représentation de départ de chaque jeton.
 
-On peut représenter très grossièrement l'attention de "mange" comme :
+Mais il manque encore quelque chose d'essentiel : **le contexte de la phrase**.
+
+Prenons le jeton :
 
 ```text
-Le → 0.02
-chat → 0.40
-mange → 0.10
-la → 0.03
-souris → 0.45
+"mange"
 ```
 
-Ces valeurs sont appelées ici des poids d'attention.
+Pour mieux représenter `"mange"`, il est utile de savoir :
 
-Elles indiquent l'importance relative accordée aux différents jetons pour cette opération d'attention.
+- **qui mange ?** → `"chat"`
+- **quoi ?** → `"souris"`
 
-Chaque jeton construit une nouvelle représentation
+Autrement dit, le vecteur de `"mange"` ne devrait pas contenir uniquement de l'information provenant de `"mange"`.
 
-Prenons :
+Il devrait également récupérer de l'information provenant des autres jetons pertinents de la phrase.
+
+C'est précisément ce que permet la **self-attention**.
+
+### Construire un nouveau vecteur pour "mange"
+
+On part du vecteur actuel de `"mange"` :
 
 ```text
-Le chat mange la souris
-```
-
-Après l'étape d'embedding, chaque jeton possède un vecteur :
-
-```text
-Le → vecteur_Le
-chat → vecteur_chat
 mange → vecteur_mange
-la → vecteur_la
-souris → vecteur_souris
 ```
 
-Mais ces vecteurs ne prennent pas encore suffisamment en compte le contexte de cette phrase.
-
-Le mécanisme de self-attention va donc construire un nouveau vecteur pour chaque position, en utilisant des informations provenant des différentes positions de la séquence.
-
-Prenons "mange".
-
-Pour construire sa nouvelle représentation, le mécanisme d'attention va déterminer quelle importance donner aux différentes positions :
-
-importance pour "mange"
+Le mécanisme d'attention va examiner les différentes positions de la phrase :
 
 ```text
-Le faible
-chat forte
-mange ...
-la faible
-souris forte
+Le      → vecteur_Le
+chat    → vecteur_chat
+mange   → vecteur_mange
+la      → vecteur_la
+souris  → vecteur_souris
 ```
 
-On peut imaginer, uniquement pour comprendre le principe :
+et déterminer **quelle quantité d'information récupérer à chaque position**.
+
+Imaginons par exemple que le modèle calcule :
 
 ```text
-Le → 0.02
-chat → 0.40
-mange → 0.10
-la → 0.03
-souris → 0.45
+Pour construire la nouvelle représentation de "mange" :
+
+Le      → 0.02
+chat    → 0.40
+mange   → 0.10
+la      → 0.03
+souris  → 0.45
 ```
 
-Ces nombres sont des poids d'attention.
+Ces nombres sont les **poids d'attention**.
 
-Ils permettent au modèle de combiner les informations provenant des différentes positions pour construire une nouvelle représentation de "mange".
+Ils indiquent ici dans quelles proportions les informations provenant des différentes positions vont participer à la construction de la nouvelle représentation de `"mange"`.
 
-Mais ce calcul n'est pas effectué uniquement pour "mange".
+On peut donc imaginer, de manière simplifiée :
 
-Il est effectué pour chaque position :
+```text
+nouveau vecteur de "mange"
 
-| ↓ construit \ source → | Le  | chat | mange | la  | souris |
-| ---------------------- | :-: | :--: | :---: | :-: | :----: |
-| **Le**                 |  ✓  |  ✓   |   ✓   |  ✓  |   ✓    |
-| **chat**               |  ✓  |  ✓   |   ✓   |  ✓  |   ✓    |
-| **mange**              |  ✓  |  ✓   |   ✓   |  ✓  |   ✓    |
-| **la**                 |  ✓  |  ✓   |   ✓   |  ✓  |   ✓    |
-| **souris**             |  ✓  |  ✓   |   ✓   |  ✓  |   ✓    |
+        0.02 × information de "Le"
+      + 0.40 × information de "chat"
+      + 0.10 × information de "mange"
+      + 0.03 × information de "la"
+      + 0.45 × information de "souris"
+```
 
-Chaque ligne correspond donc à la question :
+Le résultat est un **nouveau vecteur pour `"mange"` qui contient maintenant de l'information provenant de son contexte**.
 
-De quelles positions dois-je récupérer de l'information, et dans quelles proportions, pour construire ma nouvelle représentation ?
+Conceptuellement :
 
-On pourrait par exemple obtenir :
+```text
+avant la self-attention
 
-| ↓ construit \ source → | Le  | chat | mange | la  | souris |
-| ---------------------- | :-: | :--: | :---: | :-: | :----: |
-| **Le**                 | .40 | .35  |  .15  | .05 |  .05   |
-| **chat**               | .10 | .30  |  .45  | .05 |  .10   |
-| **mange**              | .02 | .40  |  .10  | .03 |  .45   |
-| **la**                 | ... | ...  |  ...  | ... |  ...   |
-| **souris**             | ... | ...  |  ...  | ... |  ...   |
+mange
+  ↓
+[vecteur représentant principalement "mange"]
 
-Chaque ligne donne une distribution différente.
 
-### Mais comment calcule-t-on ces poids ?
+après la self-attention
 
-C'est maintenant qu'on peut introduire [Query, Key et Value](./query-key-value.md).
+chat ─────┐
+          │
+mange ────┼──→ nouveau vecteur de "mange"
+          │
+souris ───┘
+```
+
+Ce nouveau vecteur peut donc représenter `"mange"` **dans le contexte de cette phrase précise**.
+
+### Et cela se produit pour chaque jeton
+
+Le Transformer ne fait pas ce calcul uniquement pour `"mange"`.
+
+Il construit également une nouvelle représentation de `"Le"`, puis de `"chat"`, de `"la"` et de `"souris"`.
+
+Pour construire `"chat"`, par exemple, les poids pourraient être différents :
+
+```text
+Le      → 0.10
+chat    → 0.30
+mange   → 0.45
+la      → 0.05
+souris  → 0.10
+```
+
+Pour construire `"mange"` :
+
+```text
+Le      → 0.02
+chat    → 0.40
+mange   → 0.10
+la      → 0.03
+souris  → 0.45
+```
+
+Chaque position pose donc, en quelque sorte, sa propre question :
+
+> **De quelles positions dois-je récupérer de l'information, et dans quelles proportions, pour construire ma nouvelle représentation ?**
+
+On peut représenter l'ensemble des poids calculés sous la forme d'une matrice :
+
+| ↓ représentation construite \ source → |  Le | chat | mange |  la | souris |
+| -------------------------------------- | --: | ---: | ----: | --: | -----: |
+| **Le**                                 | .40 |  .35 |   .15 | .05 |    .05 |
+| **chat**                               | .10 |  .30 |   .45 | .05 |    .10 |
+| **mange**                              | .02 |  .40 |   .10 | .03 |    .45 |
+| **la**                                 | ... |  ... |   ... | ... |    ... |
+| **souris**                             | ... |  ... |   ... | ... |    ... |
+
+Chaque **ligne** correspond donc à la construction d'une nouvelle représentation.
+
+Par exemple, la ligne `"mange"` signifie :
+
+```text
+Je suis en train de construire
+la nouvelle représentation de "mange".
+
+Quelle importance dois-je donner
+aux informations provenant de :
+
+Le ?
+chat ?
+mange ?
+la ?
+souris ?
+```
+
+C'est pour cela qu'on parle de **self-attention** :
+
+le mécanisme d'attention est appliqué entre les éléments **d'une même séquence**.
+
+```text
+séquence
+   │
+   ├── Le ─────┐
+   ├── chat ───┤
+   ├── mange ──┼──→ chaque position récupère
+   ├── la ─────┤    de l'information des autres
+   └── souris ─┘
+```
+
+À la sortie de cette étape, nous avons toujours **un vecteur par position** :
+
+```text
+Le      → nouveau_vecteur_Le
+chat    → nouveau_vecteur_chat
+mange   → nouveau_vecteur_mange
+la      → nouveau_vecteur_la
+souris  → nouveau_vecteur_souris
+```
+
+Mais contrairement aux vecteurs de départ, ces nouvelles représentations ont intégré de l'information provenant du contexte.
+
+### Mais comment le modèle décide-t-il que "mange" doit regarder fortement "chat" et "souris" ?
+
+C'est là qu'interviennent les trois notions fondamentales du mécanisme d'attention :
+
+- **Query (Q)**
+- **Key (K)**
+- **Value (V)**
+
+Elles permettent respectivement de déterminer **ce qu'une position recherche**, **ce que chaque position peut faire correspondre**, puis **quelle information sera effectivement récupérée**.
+
+C'est l'objet de la section suivante : [Query, Key et Value](./query-key-value.md).
