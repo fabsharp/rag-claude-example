@@ -265,6 +265,43 @@ la ?
 souris ?
 ```
 
+### La matrice n'est pas symétrique
+
+En regardant le tableau, on pourrait s'attendre à ce que la case `"mange" → "chat"` et la case `"chat" → "mange"` contiennent la même valeur. Ce n'est pas le cas : l'une vaut `.40`, l'autre `.45`.
+
+C'est normal, car **une case ne mesure pas une ressemblance entre deux jetons**, ce qui serait effectivement symétrique. Elle mesure **un besoin orienté** :
+
+```text
+case ("mange", "chat") = .40
+
+    Pour me construire, moi "mange",
+    j'ai besoin de "chat" à hauteur de .40
+
+
+case ("chat", "mange") = .45
+
+    Pour me construire, moi "chat",
+    j'ai besoin de "mange" à hauteur de .45
+```
+
+Ce sont deux questions différentes, posées par deux positions différentes. Rien n'impose que les réponses coïncident, et intuitivement elles ne le font pas : `"mange"` cherche surtout qui mange et quoi, tandis que `"chat"` cherche plutôt son déterminant `"Le"` et le verbe qui le gouverne.
+
+Autrement dit : _j'ai besoin de toi_ n'implique pas _tu as besoin de moi autant_.
+
+### Pourquoi les lignes se lisent, mais pas les colonnes
+
+Cette asymétrie a une conséquence pratique sur la façon de lire le tableau.
+
+**Une ligne est une répartition complète** : ses poids somment toujours à 1. C'est la définition même de « dans quelles proportions je récupère de l'information », et cela garantit qu'une position ne peut pas s'alimenter d'une quantité d'information arbitraire.
+
+```text
+ligne "mange"
+
+    .02 + .40 + .10 + .03 + .45 = 1
+```
+
+**Une colonne, elle, ne somme à rien de particulier.** Ce n'est pas une répartition, simplement une collection de demandes indépendantes adressées au même jeton. Une colonne dont les valeurs sont globalement élevées indique un jeton très sollicité, donc influent dans la phrase — mais ce n'est qu'une observation, pas une grandeur que le modèle contrôle.
+
 C'est pour cela qu'on parle de **self-attention** :
 
 le mécanisme d'attention est appliqué entre les éléments **d'une même séquence**.
